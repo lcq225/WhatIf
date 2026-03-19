@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatIf - 想象力挑战器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      color: #fff;
+    }
+    
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    header {
+      text-align: center;
+      padding: 40px 0;
+    }
+    
+    .logo {
+      font-size: 48px;
+      margin-bottom: 10px;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .subtitle {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    
+    .question-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 32px;
+      margin: 24px 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      color: #333;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .question-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+    }
+    
+    .question-label {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 12px;
+    }
+    
+    .question-text {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      color: #1a1a1a;
+    }
+    
+    .category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+    
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+    
+    .answers-section {
+      margin-top: 32px;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .answer-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 12px;
+      color: #333;
+      transition: all 0.3s ease;
+    }
+    
+    .answer-card:hover {
+      transform: translateX(8px);
+    }
+    
+    .answer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .answer-author {
+      font-size: 14px;
+      color: #888;
+    }
+    
+    .answer-likes {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #e74c3c;
+      font-weight: 600;
+    }
+    
+    .like-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      transition: transform 0.2s;
+    }
+    
+    .like-btn:hover {
+      transform: scale(1.2);
+    }
+    
+    .answer-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #1a1a1a;
+    }
+    
+    .submit-section {
+      margin-top: 32px;
+    }
+    
+    .submit-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 24px;
+      color: #333;
+    }
+    
+    .submit-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .input-group {
+      margin-bottom: 16px;
+    }
+    
+    .input-group label {
+      display: block;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    
+    .input-group input,
+    .input-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+    
+    .input-group input:focus,
+    .input-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .input-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    .char-count {
+      text-align: right;
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+    
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin: 24px 0;
+      padding: 16px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 16px;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      font-size: 18px;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      animation: slideUp 0.3s ease;
+      z-index: 1000;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 16px;
+      }
+      
+      h1 {
+        font-size: 28px;
+      }
+      
+      .question-text {
+        font-size: 20px;
+      }
+      
+      .stats-bar {
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="container">
+      <header>
+        <div class="logo">💭</div>
+        <h1>WhatIf</h1>
+        <p class="subtitle">想象力挑战器 - 每天一个脑洞问题</p>
+      </header>
+      
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-value">{{ stats.questions }}</div>
+          <div class="stat-label">问题</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ stats.answers }}</div>
+          <div class="stat-label">回答</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ stats.likes }}</div>
+          <div class="stat-label">点赞</div>
+        </div>
+      </div>
+      
+      <div class="question-card" v-if="currentQuestion">
+        <div class="question-label">今日问题</div>
+        <div class="question-text">{{ currentQuestion.text }}</div>
+        <span class="category-badge">{{ currentQuestion.category }}</span>
+        
+        <div class="actions">
+          <button class="btn btn-secondary" @click="loadRandomQuestion">
+            🔄 换个问题
+          </button>
+        </div>
+      </div>
+      
+      <div class="loading" v-if="loading">
+        加载中...
+      </div>
+      
+      <div class="answers-section" v-if="currentQuestion">
+        <div class="section-title">
+          🗣️ 精彩回答
+          <span style="font-size: 14px; color: #888;">({{ answers.length }})</span>
+        </div>
+        
+        <div v-if="answers.length === 0" class="empty-state">
+          还没有回答，快来抢沙发！
+        </div>
+        
+        <div v-for="answer in answers" :key="answer.id" class="answer-card">
+          <div class="answer-header">
+            <span class="answer-author">{{ answer.author }}</span>
+            <div class="answer-likes">
+              <button class="like-btn" @click="likeAnswer(answer)">❤️</button>
+              {{ answer.likes }}
+            </div>
+          </div>
+          <div class="answer-text">{{ answer.text }}</div>
+        </div>
+      </div>
+      
+      <div class="submit-section">
+        <div class="submit-card">
+          <div class="submit-title">✨ 你的回答</div>
+          <div class="input-group">
+            <label>你的名字（选填）</label>
+            <input 
+              type="text" 
+              v-model="newAnswer.author" 
+              placeholder="匿名用户"
+              maxlength="20"
+            >
+          </div>
+          <div class="input-group">
+            <label>脑洞回答</label>
+            <textarea 
+              v-model="newAnswer.text" 
+              placeholder="发挥你的想象力..."
+              maxlength="280"
+              @input="updateCharCount"
+            ></textarea>
+            <div class="char-count">{{ newAnswer.text.length }} / 280</div>
+          </div>
+          <button 
+            class="submit-btn" 
+            @click="submitAnswer"
+            :disabled="!newAnswer.text.trim() || submitting"
+          >
+            {{ submitting ? '提交中...' : '🚀 发布回答' }}
+          </button>
+        </div>
+      </div>
+      
+      <footer>
+        Made with 💜 by WhatIf Team
+      </footer>
+    </div>
+    
+    <div class="toast" v-if="toast.show">{{ toast.message }}</div>
+  </div>
+  
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref, onMounted } = Vue;
+    
+    createApp({
+      setup() {
+        const API_BASE = '/api';
+        
+        const loading = ref(false);
+        const submitting = ref(false);
+        const currentQuestion = ref(null);
+        const answers = ref([]);
+        const stats = ref({ questions: 0, answers: 0, likes: 0 });
+        const newAnswer = ref({ author: '', text: '' });
+        const toast = ref({ show: false, message: '' });
+        
+        const showToast = (message) => {
+          toast.value = { show: true, message };
+          setTimeout(() => {
+            toast.value.show = false;
+          }, 3000);
+        };
+        
+        const loadStats = async () => {
+          try {
+            const res = await fetch(`${API_BASE}/stats`);
+            stats.value = await res.json();
+          } catch (e) {
+            console.error('Failed to load stats');
+          }
+        };
+        
+        const loadRandomQuestion = async () => {
+          loading.value = true;
+          try {
+            const res = await fetch(`${API_BASE}/random-question`);
+            currentQuestion.value = await res.json();
+            await loadAnswers();
+          } catch (e) {
+            console.error('Failed to load question');
+          } finally {
+            loading.value = false;
+          }
+        };
+        
+        const loadAnswers = async () => {
+          if (!currentQuestion.value) return;
+          try {
+            const res = await fetch(`${API_BASE}/questions/${currentQuestion.value.id}/answers`);
+            answers.value = await res.json();
+          } catch (e) {
+            console.error('Failed to load answers');
+          }
+        };
+        
+        const submitAnswer = async () => {
+          if (!newAnswer.value.text.trim()) return;
+          
+          submitting.value = true;
+          try {
+            await fetch(`${API_BASE}/answers`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                question_id: currentQuestion.value.id,
+                text: newAnswer.value.text.trim(),
+                author: newAnswer.value.author.trim() || '匿名用户'
+              })
+            });
+            
+            newAnswer.value = { author: '', text: '' };
+            showToast('回答发布成功！🎉');
+            await loadAnswers();
+            await loadStats();
+          } catch (e) {
+            showToast('发布失败，请重试');
+          } finally {
+            submitting.value = false;
+          }
+        };
+        
+        const likeAnswer = async (answer) => {
+          try {
+            const res = await fetch(`${API_BASE}/answers/${answer.id}/like`, {
+              method: 'POST'
+            });
+            const data = await res.json();
+            answer.likes = data.likes;
+            await loadStats();
+          } catch (e) {
+            console.error('Failed to like');
+          }
+        };
+        
+        const updateCharCount = () => {
+          
+        };
+        
+        onMounted(() => {
+          loadRandomQuestion();
+          loadStats();
+        });
+        
+        return {
+          loading,
+          submitting,
+          currentQuestion,
+          answers,
+          stats,
+          newAnswer,
+          toast,
+          loadRandomQuestion,
+          submitAnswer,
+          likeAnswer,
+          updateCharCount
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
